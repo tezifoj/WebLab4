@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width"/>
+    <title>Лабораторная работа по веб-программированию №4</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+</head>
+<body>
+<header class="header">
+    <h2>Рожкова Александра Владимировна</h2>
+    <h2>Группа: P3214 | Вариант: 501880</h2>
+</header>
+
+<nav class="nav">
+    <a th:href="@{/}">Статистика</a>
+    <a th:href="@{/main}" class="nav__active">Проверка точек</a>
+</nav>
+
+<main class="content">
+    <canvas id="canvas" width="450" height="450"></canvas>
+
+    <form id="point" class="form" th:action="@{/check}" method="post" novalidate>
+        <fieldset class="form__group">
+            <legend>Введите значение координаты X:</legend>
+            <input id="x-input" name="x" type="text" inputmode="decimal"
+                   autocomplete="off" maxlength="20" placeholder="(-5 ... 3)"/>
+        </fieldset>
+
+        <fieldset class="form__group">
+            <legend>Выберите значение координаты Y:</legend>
+            <div class="radio-group">
+                <label><input type="radio" name="y" value="-5"/> -5</label>
+                <label><input type="radio" name="y" value="-4"/> -4</label>
+                <label><input type="radio" name="y" value="-3"/> -3</label>
+                <label><input type="radio" name="y" value="-2"/> -2</label>
+                <label><input type="radio" name="y" value="-1"/> -1</label>
+                <label><input type="radio" name="y" value="0"/> 0</label>
+                <label><input type="radio" name="y" value="1"/> 1</label>
+                <label><input type="radio" name="y" value="2"/> 2</label>
+                <label><input type="radio" name="y" value="3"/> 3</label>
+            </div>
+        </fieldset>
+
+        <fieldset class="form__group">
+            <legend>Выберите значение радиуса R:</legend>
+            <div class="check-group">
+                <label><input type="checkbox" name="r" value="1"/> 1</label>
+                <label><input type="checkbox" name="r" value="2"/> 2</label>
+                <label><input type="checkbox" name="r" value="3"/> 3</label>
+                <label><input type="checkbox" name="r" value="4"/> 4</label>
+                <label><input type="checkbox" name="r" value="5"/> 5</label>
+            </div>
+        </fieldset>
+
+        <div id="error-message" class="error-message"></div>
+        <div class="form__actions">
+            <button type="submit" class="form__submit">Проверить</button>
+        </div>
+    </form>
+</main>
+
+<!-- скрытая форма: JS отправляет точку по клику на графике -->
+<form id="click-form" th:action="@{/check}" method="post" hidden>
+    <input type="hidden" name="x"/>
+    <input type="hidden" name="y"/>
+    <input type="hidden" name="r"/>
+</form>
+
+<section class="results">
+    <div th:if="${error}" class="error-message error-message--big" th:text="${error}"></div>
+
+    <div th:if="${last}" class="last-result">
+        Последняя проверка:
+        <span th:text="|(${last.x}; ${last.y}), R = ${last.r}|"></span> —
+        <span th:classappend="${last.hit} ? 'hit' : 'miss'"
+              th:text="${last.hit} ? 'Попадание' : 'Промах'"></span>
+    </div>
+
+    <table class="results__table">
+        <thead>
+        <tr>
+            <th>X</th>
+            <th>Y</th>
+            <th>R</th>
+            <th>Результат</th>
+            <th>Время</th>
+            <th>Время работы, мкс</th>
+        </tr>
+        </thead>
+        <tbody id="results-body">
+        <!-- список берется из ResultsBean -->
+        <tr th:each="row : ${results}"
+            th:data-x="${row.x}" th:data-y="${row.y}" th:data-hit="${row.hit}">
+            <td th:text="${row.x}"></td>
+            <td th:text="${row.y}"></td>
+            <td th:text="${row.r}"></td>
+            <td th:classappend="${row.hit} ? 'hit' : 'miss'"
+                th:text="${row.hit} ? 'Попадание' : 'Промах'"></td>
+            <td th:text="${row.time}"></td>
+            <td th:text="${row.execMicros}"></td>
+        </tr>
+        </tbody>
+    </table>
+</section>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width"/>
+    <title>Статистика точек</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+</head>
+<body>
+<header class="header">
+    <h2>Рожкова Александра Владимировна</h2>
+    <h2>Группа: P3214 | Вариант: 501880</h2>
+</header>
+
+<nav class="nav">
+    <a th:href="@{/}" class="nav__active">Статистика</a>
+    <a th:href="@{/main}">Проверка точек</a>
+</nav>
+
+<main class="stats">
+    <h1 class="stats__title">Статистика загруженных точек</h1>
+
+    <dl class="stats__list">
+        <dt>Всего точек</dt>
+        <dd th:text="${stats.total}">0</dd>
+
+        <dt>Попаданий</dt>
+        <dd class="hit" th:text="${stats.hits}">0</dd>
+
+        <dt>Промахов</dt>
+        <dd class="miss" th:text="${stats.misses}">0</dd>
+
+        <dt>Последняя очистка</dt>
+        <dd th:text="${stats.lastClear} ?: 'очистки ещё не было'">—</dd>
+    </dl>
+
+    <button type="button" id="clear-open" class="form__submit">Очистить все точки</button>
+</main>
+
+<div id="modal" class="modal" hidden>
+    <div class="modal__window" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <h2 id="modal-title">Очистить все точки?</h2>
+        <p>Все результаты проверок будут удалены.</p>
+        <div class="modal__actions">
+            <button type="button" id="modal-cancel" class="form__clear">Отмена</button>
+            <form th:action="@{/clear}" method="post">
+                <button type="submit" class="form__submit">Очистить</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/stats.js}"></script>
+</body>
+</html>
