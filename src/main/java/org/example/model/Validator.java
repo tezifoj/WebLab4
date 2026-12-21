@@ -1,4 +1,4 @@
-package org.example;
+package org.example.model;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -6,10 +6,10 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 public class Validator {
-    private static final BigDecimal MIN_X = new BigDecimal("-2");
-    private static final BigDecimal MAX_X = new BigDecimal("2");
-    private static final BigDecimal MIN_Y = new BigDecimal("-3");
-    private static final BigDecimal MAX_Y = new BigDecimal("5");
+    private static final BigDecimal MIN_X = new BigDecimal("-5");
+    private static final BigDecimal MAX_X = new BigDecimal("3");
+    private static final BigDecimal MIN_Y = new BigDecimal("-5");
+    private static final BigDecimal MAX_Y = new BigDecimal("3");
     private static final List<BigDecimal> ALLOWED_R = List.of(
             new BigDecimal("1"), new BigDecimal("2"), new BigDecimal("3"),
             new BigDecimal("4"), new BigDecimal("5"));
@@ -33,8 +33,8 @@ public class Validator {
             errors.add("X: значение не передано");
         } else if (x == null) {
             errors.add("X: введите число");
-        } else if (x.compareTo(MIN_X) < 0 || x.compareTo(MAX_X) > 0) {
-            errors.add("X: число должно быть от -2 до 2");
+        } else if (x.compareTo(MIN_X) <= 0 || x.compareTo(MAX_X) >= 0) {
+            errors.add("X: число должно быть строго между -5 до 3");
             x = null;
         }
 
@@ -44,8 +44,8 @@ public class Validator {
             errors.add("Y: значение не передано");
         } else if (y == null) {
             errors.add("Y: введите число");
-        } else if (y.compareTo(MIN_Y) <= 0 || y.compareTo(MAX_Y) >= 0) {
-            errors.add("Y: число должно быть строго между -3 и 5");
+        } else if (y.compareTo(MIN_Y) < 0 || y.compareTo(MAX_Y) > 0) {
+            errors.add("Y: число должно быть от -5 и 3");
             y = null;
         }
 
