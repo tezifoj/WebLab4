@@ -66,18 +66,18 @@ function coordinateAxis() {
     ctx.fillStyle = 'black';
 
     ctx.beginPath();
-        ctx.moveTo(cx, 32);
-        ctx.lineTo(cx - 8, 45);
-        ctx.lineTo(cx + 8, 45);
-        ctx.closePath();
-        ctx.fill();
+    ctx.moveTo(cx, 32);
+    ctx.lineTo(cx - 8, 45);
+    ctx.lineTo(cx + 8, 45);
+    ctx.closePath();
+    ctx.fill();
 
-        ctx.beginPath();
-        ctx.moveTo(W - 32, cy);
-        ctx.lineTo(W - 45, cy - 8);
-        ctx.lineTo(W - 45, cy + 8);
-        ctx.closePath();
-        ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(W - 32, cy);
+    ctx.lineTo(W - 45, cy - 8);
+    ctx.lineTo(W - 45, cy + 8);
+    ctx.closePath();
+    ctx.fill();
 
     ctx.lineWidth = 2;
 
@@ -124,16 +124,14 @@ function coordinateAxis() {
     ctx.strokeStyle = "black";
     ctx.lineWidth = 2;
     ctx.strokeRect(1, 1, W - 2, H - 2);
-
 }
 
-const MIN_X = -2;
-const MAX_X = 2;
-const MIN_Y = -3;
-const MAX_Y = 5;
-const ALLOWED_X = [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2];
+const MIN_X = -5;
+const MAX_X = 3;
+const MIN_Y = -5;
+const MAX_Y = 3;
+const ALLOWED_Y = [-5, -4, -3, -2, -1, 0, 1, 2, 3];
 const ALLOWED_R = [1, 2, 3, 4, 5];
-const CTX_PATH = document.body.dataset.ctx || "";
 
 function getScale() {
     return 32;
@@ -170,29 +168,31 @@ function drawArea(R) {
 
     ctx.fillStyle = "rgba(79, 152, 255, 0.5)";
 
-    ctx.beginPath();
-    ctx.moveTo(center.px, center.py);
-    ctx.arc(center.px, center.py, R * scale, -Math.PI / 2, 0, false);
-    ctx.closePath();
-    ctx.fill();
-
-    const corner = toPx(-R, R);
-    ctx.fillRect(corner.px, corner.py, R * scale, R * scale);
-
-    const a = toPx(R / 2, 0);
-    const b = toPx(0, -R / 2);
+    // I четверть:
+    const a = toPx(R, 0);
+    const b = toPx(0, R);
     ctx.beginPath();
     ctx.moveTo(center.px, center.py);
     ctx.lineTo(a.px, a.py);
     ctx.lineTo(b.px, b.py);
     ctx.closePath();
     ctx.fill();
+
+    // IV четверть
+    ctx.fillRect(center.px, center.py, (R / 2) * scale, R * scale);
+
+    // III четверть
+    ctx.beginPath();
+    ctx.moveTo(center.px, center.py);
+    ctx.arc(center.px, center.py, (R / 2) * scale, Math.PI / 2, Math.PI, false);
+    ctx.closePath();
+    ctx.fill();
 }
 
 function isHit(x, y, R) {
-    if (x >= 0 && y >= 0 && x * x + y * y <= R * R) return true;
-    if (x <= 0 && y >= 0 && x >= -R && y <= R) return true;
-    if (x >= 0 && y <= 0 && x - y <= R / 2) return true;
+    if (x >= 0 && y >= 0) return x + y <= R;
+    if (x >= 0 && y <= 0) return x <= R / 2 && y >= -R;
+    if (x <= 0 && y <= 0) return x * x + y * y <= (R / 2) * (R / 2);
     return false;
 }
 
@@ -241,7 +241,17 @@ function validateNumberInput(input, min, max) {
     return {value: num, error: null };
 }
 
-const rBoxes = Array.from(document.querySelectorAll('input[name="r"]'));
+const xInput = document.getElementById("x-input");
+const yRadios = Array.from(document.querySelectorAll('input[name="y"]'));
+const rBoxes = Array.from(document.querySelectorAll('#point input[name="r"]'));
+
+function getSelectedY() {
+    const radio = yRadios.find((r) => r.checked);
+    if (!radio || !ALLOWED_Y.includes(Number(radio.value))) {
+        return { value: null, error: "Выберите значение" };
+    }
+    return { value: Number(radio.value), error: null };
+}
 
 function getSelectedR() {
     const idx = rBoxes.findIndex((box) => box.checked);
@@ -251,17 +261,6 @@ function getSelectedR() {
     }
 
     return { value: ALLOWED_R[idx], error: null };
-}
-
-const xSelect = document.getElementById("x-select");
-
-function getSelectedX() {
-    const value = Number(xSelect.value);
-    if (xSelect.value === "" || !ALLOWED_X.includes(value)) {
-        return { value: null, error: "Выберите значение" };
-    }
-
-    return { value, error: null };
 }
 
 let currentR = null;
@@ -280,10 +279,9 @@ function redrawAll() {
 const errorMessage = document.getElementById("error-message");
 
 document.getElementById("point").addEventListener("submit", (event) => {
-    const yRes = validateNumberInput(yInput, MIN_Y, MAX_Y);
-    const xRes = getSelectedX();
+    const xRes = validateNumberInput(xInput, MIN_X, MAX_X);
+    const yRes = getSelectedY();
     const rRes = getSelectedR();
-
 
     const messages = [];
     if (xRes.error !== null) messages.push("X: " + xRes.error);
@@ -291,28 +289,26 @@ document.getElementById("point").addEventListener("submit", (event) => {
     if (rRes.error !== null) messages.push("R: " + rRes.error);
 
     if (messages.length > 0) {
-        event.preventDefault();
+        event.preventDefault(); // не отправляем форму
         errorMessage.textContent = messages.join("\n");
         return;
     }
 
     errorMessage.textContent = "";
-    yInput.value = yInput.value.trim().replace(",", ".");
-    // дальше форма уходит GET-запросом на контроллер
+    xInput.value = xInput.value.trim().replace(",", ".");
+    // дальше форма уходит как POST запрос на /check
 });
 
 document.getElementById("point").addEventListener("input", () => {
     errorMessage.textContent = "";
 });
 
-const yInput = document.getElementById("y-input");
-
-yInput.addEventListener("input", () => {
-    if (yInput.value.trim() === "") {
-        yInput.classList.remove("invalid", "valid");
+xInput.addEventListener("input", () => {
+    if (xInput.value.trim() === "") {
+        xInput.classList.remove("invalid", "valid");
         return;
     }
-    validateNumberInput(yInput, MIN_Y, MAX_Y);
+    validateNumberInput(xInput, MIN_X, MAX_X);
 });
 
 rBoxes.forEach((box) => {
@@ -336,14 +332,17 @@ document.getElementById("canvas").addEventListener("click", (event) => {
     const x = Number(p.x.toFixed(3));
     const y = Number(p.y.toFixed(3));
 
-    if (x < MIN_X || x > MAX_X || y <= MIN_Y || y >= MAX_Y) {
-        errorMessage.textContent =
-            `Точка (${x}; ${y}) вне допустимых значений: X от -2 до 2, Y строго между -3 и 5`;
+    if (x <= MIN_X || x >= MAX_X || y < MIN_Y || y > MAX_Y) {
+        errorMessage.textContent = `Точка (${x}; ${y}) вне допустимых значений: X строго между -5 и 3, Y от -5 до 3`;
         return;
     }
 
-    const params = new URLSearchParams({ x, y, r: rRes.value });
-    window.location.href = `${CTX_PATH}/controller?${params}`;
+    // заполняем скрытую форму, отправляем POST
+    const clickForm = document.getElementById("click-form");
+    clickForm.elements.x.value = x;
+    clickForm.elements.y.value = y;
+    clickForm.elements.r.value = rRes.value;
+    clickForm.submit();
 });
 
 setupCanvas();
